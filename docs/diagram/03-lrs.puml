@@ -1,0 +1,100 @@
+@startuml lrs
+' Logical Record Structure (LRS) - Sistem POS Warung Wongkito
+' Sesuai tabel di prisma/schema.prisma (MySQL)
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3F64
+  HeaderBackgroundColor #DDE9F7
+}
+
+entity "User" as User {
+  * id : INT <<PK>>
+  --
+  username : VARCHAR(191) <<UNIQUE>>
+  password : VARCHAR(191)
+  fullName : VARCHAR(191)
+  role : VARCHAR(191)
+  isActive : BOOLEAN
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+entity "Category" as Category {
+  * id : INT <<PK>>
+  --
+  name : VARCHAR(191) <<UNIQUE>>
+  description : VARCHAR(191)
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+entity "Product" as Product {
+  * id : INT <<PK>>
+  --
+  # categoryId : INT <<FK>>
+  sku : VARCHAR(191) <<UNIQUE>>
+  name : VARCHAR(191)
+  buyPrice : DECIMAL(10,2)
+  sellPrice : DECIMAL(10,2)
+  stock : INT
+  description : VARCHAR(191)
+  supplier : VARCHAR(191)
+  expiryDate : DATETIME
+  imageUrl : VARCHAR(191)
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+entity "Order" as Order {
+  * id : INT <<PK>>
+  --
+  # cashierId : INT <<FK>>
+  orderNumber : VARCHAR(191) <<UNIQUE>>
+  customerName : VARCHAR(191)
+  orderDate : DATETIME
+  status : ENUM(PENDING, COMPLETED, CANCELLED)
+  totalAmount : DECIMAL(10,2)
+  amountPaid : DECIMAL(10,2)
+  changeAmount : DECIMAL(10,2)
+  paymentMethod : VARCHAR(191)
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+entity "OrderItem" as OrderItem {
+  * id : INT <<PK>>
+  --
+  # orderId : INT <<FK>>
+  # productId : INT <<FK>>
+  quantity : INT
+  buyPrice : DECIMAL(10,2)
+  sellPrice : DECIMAL(10,2)
+  subtotal : DECIMAL(10,2)
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+entity "StockLog" as StockLog {
+  * id : INT <<PK>>
+  --
+  # productId : INT <<FK>>
+  # userId : INT <<FK>>
+  quantity : INT
+  type : ENUM(PURCHASE, SALE, ADJUSTMENT,\n SPOILAGE, RETURN_CUSTOMER, RETURN_SUPPLIER)
+  buyPrice : DECIMAL(10,2)
+  notes : VARCHAR(191)
+  createdAt : DATETIME
+  updatedAt : DATETIME
+}
+
+Category ||--o{ Product : categoryId
+User ||--o{ Order : cashierId
+Order ||--|{ OrderItem : orderId
+Product ||--o{ OrderItem : productId
+Product ||--o{ StockLog : productId
+User ||--o{ StockLog : userId
+@enduml

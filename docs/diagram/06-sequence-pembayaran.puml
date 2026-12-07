@@ -1,0 +1,55 @@
+@startuml sequence-pembayaran
+' Sequence Diagram - Proses Pembayaran di Kasir
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBorderColor #1D3F64
+  ParticipantBackgroundColor #DDE9F7
+  LifeLineBorderColor #1D3F64
+}
+autonumber
+
+actor Kasir
+boundary "Halaman\nPembayaran" as UI
+control "API\n/api/orders" as API
+control "Auth\n(Session)" as Auth
+database "Database\nMySQL" as DB
+
+Kasir -> UI : Pilih metode bayar & input uang diterima
+UI -> UI : Hitung kembalian
+Kasir -> UI : Klik "Konfirmasi Pembayaran"
+UI -> API : POST /api/orders\n(items, paymentMethod, amountPaid)
+API -> Auth : Cek login & role (ADMIN / KASIR)
+Auth --> API : ID kasir dari session
+
+alt Belum login / role tidak sesuai
+  API --> UI : 401 / 403
+  UI --> Kasir : Tampilkan pesan error
+else Login valid
+  API -> DB : Mulai transaksi database
+  loop Setiap item di keranjang
+    API -> DB : Ambil data produk
+    DB --> API : Harga & stok produk
+    API -> API : Cek stok & hitung subtotal
+  end
+
+  alt Stok tidak cukup / uang kurang
+    API -> DB : Rollback
+    API --> UI : Pesan error
+    UI --> Kasir : Tampilkan "Pembayaran gagal"
+  else Data valid
+    API -> DB : Simpan Order
+    loop Setiap item di keranjang
+      API -> DB : Simpan OrderItem
+      API -> DB : Kurangi stok Product
+      API -> DB : Simpan StockLog (SALE)
+    end
+    API -> DB : Commit
+    API --> UI : Data transaksi (nomor order, total)
+    UI --> Kasir : Tampilkan struk
+    opt Kasir ingin mencetak
+      Kasir -> UI : Klik "Cetak Struk"
+      UI -> UI : window.print()
+    end
+  end
+end
+@enduml

@@ -1,0 +1,57 @@
+@startuml activity-transaksi
+' Activity Diagram - Transaksi Penjualan di Kasir
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F0F6FC
+  BorderColor #1D3F64
+}
+
+|Kasir|
+start
+:Membuka halaman login;
+:Memasukkan username & password;
+|Sistem|
+if (Username & password valid?) then (tidak)
+  :Menampilkan pesan login gagal;
+  stop
+else (ya)
+  :Menampilkan halaman kasir\n(daftar produk);
+endif
+
+|Kasir|
+repeat
+  :Mencari / memilih produk;
+  |Sistem|
+  if (Stok mencukupi?) then (ya)
+    :Menambahkan produk ke keranjang\n& menghitung total;
+  else (tidak)
+    :Menampilkan peringatan stok tidak cukup;
+  endif
+  |Kasir|
+repeat while (Masih ada produk yang dibeli?) is (ya)
+->tidak;
+
+:Klik "Bayar";
+:Memilih metode pembayaran;
+if (Metode = CASH?) then (ya)
+  :Memasukkan jumlah uang diterima;
+  |Sistem|
+  :Menghitung kembalian;
+else (tidak)
+endif
+
+|Kasir|
+:Konfirmasi pembayaran;
+|Sistem|
+:Menyimpan transaksi & detail item;
+:Mengurangi stok produk;
+:Mencatat log stok (SALE);
+:Menampilkan struk transaksi;
+
+|Kasir|
+if (Cetak struk?) then (ya)
+  :Mencetak struk;
+else (tidak)
+endif
+stop
+@enduml

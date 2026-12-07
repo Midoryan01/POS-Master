@@ -1,0 +1,76 @@
+@startchen erd
+' Entity Relationship Diagram (notasi Chen) - Sistem POS Warung Wongkito
+
+entity PENGGUNA {
+  id <<key>>
+  username
+  password
+  fullName
+  role
+  isActive
+}
+
+entity KATEGORI {
+  id <<key>>
+  name
+  description
+}
+
+entity PRODUK {
+  id <<key>>
+  sku
+  name
+  buyPrice
+  sellPrice
+  stock
+  description
+  supplier
+  expiryDate
+  imageUrl
+}
+
+entity TRANSAKSI {
+  id <<key>>
+  orderNumber
+  customerName
+  orderDate
+  status
+  totalAmount
+  amountPaid
+  changeAmount
+  paymentMethod
+}
+
+relationship MELAYANI {
+}
+
+relationship MENGELOMPOKKAN {
+}
+
+relationship BERISI {
+  quantity
+  buyPrice
+  sellPrice
+  subtotal
+}
+
+relationship MENCATAT_STOK {
+  quantity
+  type
+  buyPrice
+  notes
+  createdAt
+}
+
+PENGGUNA -1- MELAYANI
+MELAYANI -N- TRANSAKSI
+
+KATEGORI -1- MENGELOMPOKKAN
+MENGELOMPOKKAN -N- PRODUK
+
+TRANSAKSI -M- BERISI
+BERISI -N- PRODUK
+
+PENGGUNA -M- MENCATAT_STOK
+MENCATAT_STOK -N- PRODUK
+@endchen

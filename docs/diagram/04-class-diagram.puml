@@ -1,0 +1,111 @@
+@startuml class-diagram
+' Class Diagram - Sistem POS Warung Wongkito
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3F64
+  HeaderBackgroundColor #DDE9F7
+}
+
+class User {
+  - id : int
+  - username : string
+  - password : string
+  - fullName : string
+  - role : string
+  - isActive : boolean
+  + login(username, password) : boolean
+  + logout() : void
+  + tambahPengguna() : void
+  + ubahPengguna() : void
+  + hapusPengguna() : void
+}
+
+class Category {
+  - id : int
+  - name : string
+  - description : string
+  + tambahKategori() : void
+  + ubahKategori() : void
+  + hapusKategori() : void
+}
+
+class Product {
+  - id : int
+  - sku : string
+  - name : string
+  - buyPrice : decimal
+  - sellPrice : decimal
+  - stock : int
+  - description : string
+  - supplier : string
+  - expiryDate : date
+  - imageUrl : string
+  + tambahProduk() : void
+  + ubahProduk() : void
+  + hapusProduk() : void
+  + cariProduk(keyword) : Product[]
+  + cekStok(jumlah) : boolean
+}
+
+class Order {
+  - id : int
+  - orderNumber : string
+  - customerName : string
+  - orderDate : datetime
+  - status : OrderStatus
+  - totalAmount : decimal
+  - amountPaid : decimal
+  - changeAmount : decimal
+  - paymentMethod : string
+  + buatTransaksi() : void
+  + hitungTotal() : decimal
+  + hitungKembalian() : decimal
+  + cetakStruk() : void
+}
+
+class OrderItem {
+  - id : int
+  - quantity : int
+  - buyPrice : decimal
+  - sellPrice : decimal
+  - subtotal : decimal
+  + hitungSubtotal() : decimal
+}
+
+class StockLog {
+  - id : int
+  - quantity : int
+  - type : StockLogType
+  - buyPrice : decimal
+  - notes : string
+  - createdAt : datetime
+  + catatStok() : void
+  + ubahCatatan() : void
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum StockLogType {
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  SPOILAGE
+  RETURN_CUSTOMER
+  RETURN_SUPPLIER
+}
+
+Category "0..1" -- "0..*" Product : mengelompokkan >
+User "1" -- "0..*" Order : melayani >
+Order "1" *-- "1..*" OrderItem : berisi >
+Product "1" -- "0..*" OrderItem : dijual dalam >
+Product "1" -- "0..*" StockLog : tercatat di >
+User "1" -- "0..*" StockLog : mencatat >
+Order ..> OrderStatus
+StockLog ..> StockLogType
+@enduml
