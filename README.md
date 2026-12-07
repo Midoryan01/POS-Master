@@ -1,6 +1,6 @@
-# 📦 POS Frozen Food - Warung Wongkito
+# 📦 POS - Warung Wongkito
 
-Aplikasi Point of Sale (POS) sederhana untuk penjualan frozen food menggunakan **Next.js**, **Prisma ORM**, dan **MySQL**.
+Aplikasi Point of Sale (POS) sederhana untuk penjualan menggunakan **Next.js**, **Prisma ORM**, dan **MySQL**.
 
 ---
 
