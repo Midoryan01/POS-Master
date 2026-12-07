@@ -1,0 +1,14 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Gaya kustom Anda bisa tetap di sini */
+html,
+body {
+  font-family: "Inter", sans-serif; /* Pastikan font Inter diterapkan */
+}
+
+html {
+  scroll-behavior: smooth;
+}
