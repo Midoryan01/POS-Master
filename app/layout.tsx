@@ -12,9 +12,9 @@ const inter = Inter({
 
 // SEO Metadata default untuk seluruh situs
 export const metadata: Metadata = {
-  title: 'Warung Wongkito - Makanan Beku Berkualitas & Praktis',
-  description: 'Temukan berbagai pilihan makanan beku premium dari Warung Wongkito. Praktis, higienis, dan lezat untuk seluruh keluarga Anda.',
-  keywords: ['frozen food', 'makanan beku', 'nugget', 'sosis', 'kentang goreng', 'seafood beku', 'toko frozen food'],
+  title: 'Warung Wongkito - Pempek Palembang Asli Tenggiri',
+  description: 'Pempek Palembang premium asli ikan tenggiri dari Warung Wongkito, Cikarang. Tersedia pempek kapal selam, family pack, tekwan, dan model, lengkap dengan cuko khas Palembang.',
+  keywords: ['pempek', 'pempek palembang', 'pempek tenggiri', 'pempek kapal selam', 'tekwan', 'model ikan', 'cuko', 'pempek cikarang', 'warung wongkito'],
   authors: [{ name: 'Warung Wongkito' }],
   // Menambahkan ikon untuk tab browser
   icons: {

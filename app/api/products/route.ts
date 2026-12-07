@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_AND_KASIR, ADMIN_ONLY } from "@/lib/requireRole";
 import {
   deleteStoredProductImage,
   uploadProductImageToUploadThing,
@@ -8,12 +8,19 @@ import {
 
 // GET all products
 export async function GET(request: NextRequest) {
+  const auth = await requireRole(request, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
 
     // Handle pagination
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "10", 10);
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    // Batasi limit supaya tidak bisa minta data tanpa batas (dashboard memakai 1000)
+    const limit = Math.min(
+      1000,
+      Math.max(1, parseInt(searchParams.get("limit") || "10", 10) || 10)
+    );
 
     // Handle search
     const search = searchParams.get("search") || "";
@@ -25,7 +32,10 @@ export async function GET(request: NextRequest) {
       : undefined;
 
     // Handle sorting
-    const sortBy = searchParams.get("sortBy") || "createdAt";
+    // Hanya kolom ini yang boleh dipakai untuk sorting
+    const SORTABLE_FIELDS = ["createdAt", "name", "sellPrice", "buyPrice", "stock", "expiryDate", "sku"];
+    const requestedSort = searchParams.get("sortBy") || "createdAt";
+    const sortBy = SORTABLE_FIELDS.includes(requestedSort) ? requestedSort : "createdAt";
     const order = searchParams.get("order") === "asc" ? "asc" : "desc";
 
     // Base query conditions
@@ -73,22 +83,20 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error fetching products:", error);
     return NextResponse.json(
-      { message: "Gagal mengambil data produk", error: String(error) },
+      { message: "Gagal mengambil data produk" },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   let serverUploadedImageUrl: string | null = null;
 
   try {
-    const token = await getToken({
-      req: request,
-      secret: process.env.NEXTAUTH_SECRET,
-    });
-    const parsedUserId = token?.id ? parseInt(token.id as string, 10) : 1;
-    const stockLogUserId = Number.isNaN(parsedUserId) ? 1 : parsedUserId;
+    const stockLogUserId = auth.userId;
 
     const contentType = request.headers.get("content-type") || "";
     const isJson = contentType.includes("application/json");

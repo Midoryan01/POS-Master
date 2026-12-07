@@ -53,7 +53,7 @@ const EditNotesModal: React.FC<{
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={4}
-            className="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500"
+            className="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-navy-800"
             placeholder="Tambahkan catatan..."
           />
           <div className="flex justify-end gap-3 mt-4">
@@ -67,7 +67,7 @@ const EditNotesModal: React.FC<{
             <button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 disabled:bg-slate-400"
+              className="px-4 py-2 bg-navy-900 text-white rounded-lg hover:bg-navy-950 disabled:bg-slate-400"
             >
               {isSaving ? 'Menyimpan...' : 'Simpan'}
             </button>
@@ -150,7 +150,7 @@ const StockLogView: React.FC<StockLogViewProps> = ({
     switch (type) {
       case 'PURCHASE':
       case 'RETURN_CUSTOMER':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-navy-100 text-navy-700';
       case 'SALE':
       case 'SPOILAGE':
         return 'bg-red-100 text-red-700';
@@ -168,12 +168,15 @@ const StockLogView: React.FC<StockLogViewProps> = ({
       return;
     }
 
-    const dataToExport = filteredLogs.map((log) => ({
+    const dataToExport = filteredLogs.map((log, index) => {
+      const stokAwal = getStockBefore(log, stockLogs);
+      return {
+      No: index + 1,
       'StockLog ID': log.id,
       Supplier: log.product.supplier || '-',
-      'Stok Awal': 100, // dummy
+      'Stok Awal': stokAwal,
       Perubahan: log.quantity,
-      'Total Stok': 100 + log.quantity, // dummy
+      'Total Stok': stokAwal + log.quantity,
       Tanggal: new Date(log.createdAt).toLocaleString('id-ID', {
         dateStyle: 'short',
         timeStyle: 'short',
@@ -184,7 +187,8 @@ const StockLogView: React.FC<StockLogViewProps> = ({
       'Tipe Log': log.type.replace('_', ' '),
       Oleh: log.user.fullName,
       Catatan: log.notes || '-',
-    }));
+      };
+    });
 
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
@@ -267,7 +271,7 @@ const StockLogView: React.FC<StockLogViewProps> = ({
             <button
               onClick={fetchStockLogs}
               disabled={isLoading}
-              className="bg-sky-600 text-white px-4 py-2.5 rounded-lg hover:bg-sky-700 transition-colors flex items-center gap-2 text-sm font-medium disabled:opacity-70"
+              className="bg-navy-900 text-white px-4 py-2.5 rounded-lg hover:bg-navy-950 transition-colors flex items-center gap-2 text-sm font-medium disabled:opacity-70"
             >
               <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
               Refresh Data
@@ -365,6 +369,7 @@ const StockLogView: React.FC<StockLogViewProps> = ({
             <table className="w-full min-w-[1000px]">
               <thead className="bg-slate-100">
                 <tr>
+                    <th className="p-3 text-center text-xs font-semibold text-slate-500 uppercase w-12">No</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">ID</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Tanggal</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Produk</th>
@@ -380,12 +385,13 @@ const StockLogView: React.FC<StockLogViewProps> = ({
                 </thead>
 
                 <tbody className="divide-y divide-slate-200">
-                {paginatedLogs.map((log) => {
+                {paginatedLogs.map((log, index) => {
                     const stokAwal = getStockBefore(log, stockLogs);
                     const totalStok = stokAwal + log.quantity;
 
                     return (
                     <tr key={log.id}>
+                        <td className="p-3 text-sm text-slate-500 text-center">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                         <td className="p-3 text-sm text-slate-500">{log.id}</td>
                         <td className="p-3 text-sm text-slate-500">
                         {new Date(log.createdAt).toLocaleString('id-ID', {
@@ -426,7 +432,7 @@ const StockLogView: React.FC<StockLogViewProps> = ({
                         <td className="p-3 text-center">
                         <button
                             onClick={() => setEditingLog(log)}
-                            className="text-sky-600 hover:text-sky-800 p-1.5"
+                            className="text-navy-900 hover:text-navy-950 p-1.5"
                             title="Edit Catatan"
                         >
                             <Edit size={16} />

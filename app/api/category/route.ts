@@ -1,42 +1,38 @@
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { NextRequest } from 'next/server';
+import { NextResponse, NextRequest } from 'next/server';
+import prisma from '@/lib/prisma';
+import { requireRole, ADMIN_ONLY, ADMIN_AND_KASIR } from '@/lib/requireRole';
 
-// Membuat PrismaClient dengan opsi debug untuk melihat query yang dijalankan
-const prisma = new PrismaClient({
-  log: ['query', 'error', 'warn'],
-});
+// GET semua kategori (admin & kasir)
+export async function GET(request: NextRequest) {
+  const auth = await requireRole(request, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
 
-// GET semua kategori
-export async function GET() {
   try {
     const categories = await prisma.category.findMany();
-    
     return NextResponse.json(categories);
   } catch (error) {
     console.error('Error fetching categories:', error);
-    return NextResponse.json({ error: 'Failed to fetch categories', details: String(error) }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
   }
 }
 
-// POST kategori baru
+// POST kategori baru (admin)
 export async function POST(request: NextRequest) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
 
-    const name = body.name?.toString();
+    const name = body.name?.toString().trim();
     const description = body.description?.toString() || null;
 
-    // Validasi input
     if (!name) {
       return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
     }
 
     const newCategory = await prisma.category.create({
-      data: {
-        name,
-        description,
-      },
+      data: { name, description },
     });
 
     return NextResponse.json(newCategory, { status: 201 });
@@ -47,13 +43,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A category with this name already exists' }, { status: 409 });
     }
 
-    return NextResponse.json(
-      {
-        error: 'Failed to create category',
-        details: String(error),
-        code: error.code || 'UNKNOWN',
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create category' }, { status: 500 });
   }
 }

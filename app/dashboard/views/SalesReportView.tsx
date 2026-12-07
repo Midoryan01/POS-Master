@@ -8,6 +8,7 @@ import Script from 'next/script';
 import PaginationControls from '../components/PaginationControls';
 import { useSession } from 'next-auth/react';
 
+import { formatRupiah } from '@/app/utils/formatRupiah';
 declare const XLSX: any;
 
 const SalesReportView: React.FC<{ orders: Order[] }> = ({ orders }) => {
@@ -79,13 +80,14 @@ const SalesReportView: React.FC<{ orders: Order[] }> = ({ orders }) => {
             alert("Library untuk ekspor Excel belum termuat. Silakan coba lagi sebentar.");
             return;
         }
-        const dataToExport = filteredSoldItems.map(item => ({
+        const dataToExport = filteredSoldItems.map((item, index) => ({
+            "No": index + 1,
             "Tanggal": new Date(item.orderDate).toLocaleDateString('id-ID'),
             "No. Order": item.orderNumber, "Nama Produk": item.product.name, "SKU": item.product.sku || '-', "Qty": item.quantity,
             "Harga Jual": item.sellPrice, "Harga Beli": item.buyPrice, "Subtotal": item.subtotal, "Profit": item.profit,
         }));
         const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-        XLSX.utils.sheet_add_aoa(worksheet, [ [], ["", "", "", "", "", "", "TOTAL", totalRevenue, totalProfit] ], { origin: -1 });
+        XLSX.utils.sheet_add_aoa(worksheet, [ [], ["", "", "", "", "", "", "", "TOTAL", totalRevenue, totalProfit] ], { origin: -1 });
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Penjualan");
         const fileName = `Laporan_Penjualan_${new Date().toISOString().split('T')[0]}.xlsx`;
@@ -139,8 +141,8 @@ const SalesReportView: React.FC<{ orders: Order[] }> = ({ orders }) => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-white p-4 rounded-lg shadow-md border"><h3 className="text-sm text-slate-500">Total Pendapatan (Sesuai Filter)</h3><p className="text-2xl font-bold text-green-600">Rp{totalRevenue.toLocaleString('id-ID')}</p></div>
-                    <div className="bg-white p-4 rounded-lg shadow-md border"><h3 className="text-sm text-slate-500">Total Keuntungan (Sesuai Filter)</h3><p className="text-2xl font-bold text-sky-600">Rp{totalProfit.toLocaleString('id-ID')}</p></div>
+                    <div className="bg-white p-4 rounded-lg shadow-md border"><h3 className="text-sm text-slate-500">Total Pendapatan (Sesuai Filter)</h3><p className="text-2xl font-bold text-green-600">{formatRupiah(totalRevenue)}</p></div>
+                    <div className="bg-white p-4 rounded-lg shadow-md border"><h3 className="text-sm text-slate-500">Total Keuntungan (Sesuai Filter)</h3><p className="text-2xl font-bold text-navy-900">{formatRupiah(totalProfit)}</p></div>
                 </div>
 
                 <div className="bg-white rounded-lg shadow-md border border-slate-200">
@@ -148,6 +150,7 @@ const SalesReportView: React.FC<{ orders: Order[] }> = ({ orders }) => {
                         <table className="w-full min-w-[800px]">
                             <thead className="bg-slate-100">
                                 <tr>
+                                    <th className="p-3 text-center text-xs font-semibold text-slate-500 uppercase w-12">No</th>
                                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Tanggal</th>
                                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">No. Order</th>
                                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Produk</th>
@@ -160,13 +163,14 @@ const SalesReportView: React.FC<{ orders: Order[] }> = ({ orders }) => {
                             <tbody className="divide-y divide-slate-200">
                                 {paginatedSoldItems.map((item, index) => (
                                     <tr key={`${item.id}-${index}`}>
+                                        <td className="p-3 text-sm text-slate-500 text-center">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                                         <td className="p-3 text-sm text-slate-500">{new Date(item.orderDate).toLocaleDateString('id-ID')}</td>
-                                        <td className="p-3 text-sm text-sky-600">{item.orderNumber}</td>
+                                        <td className="p-3 text-sm text-navy-700">{item.orderNumber}</td>
                                         <td className="p-3 text-sm font-medium text-slate-700">{item.product.name}</td>
                                         <td className="p-3 text-sm text-slate-500 text-right">{item.quantity}</td>
-                                        <td className="p-3 text-sm text-slate-500 text-right">Rp{item.sellPrice.toLocaleString('id-ID')}</td>
-                                        <td className="p-3 text-sm text-slate-500 text-right">Rp{item.buyPrice.toLocaleString('id-ID')}</td>
-                                        <td className="p-3 text-sm font-semibold text-green-600 text-right">Rp{item.profit.toLocaleString('id-ID')}</td>
+                                        <td className="p-3 text-sm text-slate-500 text-right">{formatRupiah(item.sellPrice)}</td>
+                                        <td className="p-3 text-sm text-slate-500 text-right">{formatRupiah(item.buyPrice)}</td>
+                                        <td className="p-3 text-sm font-semibold text-green-600 text-right">{formatRupiah(item.profit)}</td>
                                     </tr>
                                 ))}
                             </tbody>

@@ -12,3 +12,25 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/*
+  Elemen yang bisa diklik (tombol, header tabel, link berbentuk tombol) tidak boleh
+  memunculkan kursor ketik / seleksi teks saat diklik.
+  Teks biasa dan isi input/textarea tetap bisa dipilih & di-copy.
+*/
+button,
+[role="button"],
+.cursor-pointer,
+th,
+summary,
+select,
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]) {
+  -webkit-user-select: none;
+  user-select: none;
+  caret-color: transparent;
+}
+
+th:not(.cursor-pointer) {
+  cursor: default;
+}

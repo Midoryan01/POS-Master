@@ -1,7 +1,11 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_ONLY } from "@/lib/requireRole";
 
 export async function GET(req: Request) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const stockLogs = await prisma.stockLog.findMany({
       include: {
@@ -26,13 +30,18 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
-    const { productId, quantity, type, buyPrice, userId, notes } = await req.json();
+    const { productId, quantity, type, buyPrice, notes } = await req.json();
+    // User pencatat diambil dari session login, BUKAN dari body request
+    const userId = auth.userId;
 
     // Validasi input dasar
-    if (!productId || quantity === undefined || !type || !userId) {
+    if (!productId || !Number.isInteger(quantity) || !type) {
       return NextResponse.json(
-        { error: "Required fields: productId, quantity, type, userId" },
+        { error: "Required fields: productId, quantity (integer), type" },
         { status: 400 }
       );
     }

@@ -1,7 +1,11 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_ONLY } from "@/lib/requireRole";
 
 export async function GET(req: Request) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const orderItems = await prisma.orderItem.findMany({
       include: {
@@ -26,6 +30,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const { 
       orderId, 

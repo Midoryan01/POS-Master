@@ -101,14 +101,14 @@ const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({ initial
                     <button onClick={handleRefresh} disabled={isLoadingTable} className="bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg hover:bg-slate-300 transition-colors flex items-center gap-2 text-sm font-medium disabled:opacity-50">
                         <RefreshCw size={16} className={isLoadingTable ? "animate-spin" : ""} /> Refresh
                     </button>
-                    <button onClick={handleAddCategory} className="bg-sky-600 text-white px-4 py-2.5 rounded-lg hover:bg-sky-700 transition-colors flex items-center gap-2 text-sm font-medium">
+                    <button onClick={handleAddCategory} className="bg-navy-900 text-white px-4 py-2.5 rounded-lg hover:bg-navy-950 transition-colors flex items-center gap-2 text-sm font-medium">
                         <PlusCircle size={18} /> Tambah Kategori
                     </button>
                 </div>
             </div>
 
             <div className="relative">
-                <input type="text" placeholder="Cari berdasarkan nama kategori..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full p-3 pl-10 border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500" />
+                <input type="text" placeholder="Cari berdasarkan nama kategori..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full p-3 pl-10 border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-navy-800" />
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
             </div>
 
@@ -122,6 +122,7 @@ const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({ initial
                         <table className="w-full min-w-[600px]">
                             <thead className="bg-slate-100 border-b border-slate-300">
                                 <tr>
+                                    <th className="p-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-12">No</th>
                                     <ThSortable name="Nama Kategori" sortKey="name" requestSort={requestSort} sortConfig={sortConfig} />
                                     <ThSortable name="Deskripsi" sortKey="description" requestSort={requestSort} sortConfig={sortConfig} />
                                     <ThSortable name="Jumlah Produk" sortKey="_count.products" requestSort={requestSort} sortConfig={sortConfig} align="center" />
@@ -129,13 +130,14 @@ const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({ initial
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200">
-                                {paginatedCategories.map(category => (
-                                    <tr key={category.id} className="hover:bg-sky-50/50">
+                                {paginatedCategories.map((category, index) => (
+                                    <tr key={category.id} className="hover:bg-navy-50/50">
+                                        <td className="p-3 text-sm text-slate-500 text-center">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                                         <td className="p-3 text-sm text-slate-800 font-medium">{category.name}</td>
                                         <td className="p-3 text-sm text-slate-500">{category.description || '-'}</td>
                                         <td className="p-3 text-sm text-slate-500 text-center">{category._count?.products ?? 0}</td>
                                         <td className="p-3 text-center">
-                                            <button onClick={() => handleEditCategory(category)} title="Edit Kategori" className="text-sky-600 hover:text-sky-800 p-1.5 rounded-md hover:bg-sky-100"><Edit3 size={16} /></button>
+                                            <button onClick={() => handleEditCategory(category)} title="Edit Kategori" className="text-navy-700 hover:text-navy-900 p-1.5 rounded-md hover:bg-navy-100"><Edit3 size={16} /></button>
                                             <button onClick={() => handleDeleteCategory(category.id)} title="Hapus Kategori" className="text-red-500 hover:text-red-700 p-1.5 rounded-md hover:bg-red-100 ml-1"><Trash2 size={16} /></button>
                                         </td>
                                     </tr>

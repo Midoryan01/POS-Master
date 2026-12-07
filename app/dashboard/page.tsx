@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 // PERBAIKAN: Pastikan semua tipe diimpor dari satu sumber
@@ -37,7 +37,26 @@ export default function DashboardPage() {
   // State untuk navigasi, dikontrol oleh Sidebar
   const [currentPage, setCurrentPage] = useState<Page>("dashboard");
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Error dicatat per endpoint: hilang sendiri begitu endpoint itu berhasil diambil lagi
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const setFetchError = useCallback((key: string, message: string | null) => {
+    setErrors((prev) => {
+      if (message === null) {
+        if (!(key in prev)) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      if (prev[key] === message) return prev;
+      return { ...prev, [key]: message };
+    });
+  }, []);
+
+  // Sesi login habis/tidak valid -> keluar dan kembali ke halaman login
+  const handleUnauthorized = useCallback(() => {
+    signOut({ callbackUrl: "/login" });
+  }, []);
 
   // States untuk semua data yang mungkin dibutuhkan oleh berbagai view
   const [products, setProducts] = useState<Product[]>([]);
@@ -62,12 +81,15 @@ export default function DashboardPage() {
       dataKey: string = "data"
     ) => {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, { cache: "no-store" });
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
           throw new Error(
-            errorData.message ||
-              `Gagal mengambil data dari ${url}. Status: ${response.status}`
+            `${errorData.message || errorData.error || "Gagal mengambil data"} (${url}, status ${response.status})`
           );
         }
         const result = await response.json();
@@ -83,12 +105,13 @@ export default function DashboardPage() {
           );
           setter([]);
         }
+        setFetchError(url, null);
       } catch (e: any) {
-        setError(e.message);
-        setter([]); // Jika error, set ke array kosong
+        // Data lama tetap dipertahankan supaya tabel tidak tiba-tiba kosong
+        setFetchError(url, e.message || `Gagal mengambil data dari ${url}`);
       }
     },
-    []
+    [setFetchError, handleUnauthorized]
   );
 
   // Kumpulan fetch 
@@ -133,9 +156,14 @@ useEffect(() => {
 }, [fetchProducts, fetchCategories, fetchOrders, fetchStockLogs, fetchUsers]);
 
   const fetchDashboardSummary = useCallback(async () => {
+    const key = "/api/dashboard/summary";
     try {
-      const response = await fetch("/api/dashboard/summary");
-      if (!response.ok) throw new Error("Gagal mengambil ringkasan dashboard.");
+      const response = await fetch(key, { cache: "no-store" });
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      if (!response.ok) throw new Error(`Gagal mengambil ringkasan dashboard (status ${response.status}).`);
       const result: ApiResponse<{
         summary: any;
         salesTrend: SalesDataPoint[];
@@ -146,10 +174,11 @@ useEffect(() => {
         setSalesSummary(result.data.salesTrend);
         setTopProducts(result.data.topProducts);
       }
+      setFetchError(key, null);
     } catch (e: any) {
-      setError(e.message);
+      setFetchError(key, e.message);
     }
-  }, []);
+  }, [setFetchError, handleUnauthorized]);
 
   // Effect untuk memeriksa sesi login
   useEffect(() => {
@@ -164,7 +193,6 @@ useEffect(() => {
 
     const loadDataForPage = async () => {
       setIsLoading(true);
-      setError(null);
       switch (currentPage) {
         case "dashboard":
           await fetchDashboardSummary();
@@ -208,15 +236,7 @@ useEffect(() => {
     if (isLoading) {
       return (
         <div className="flex justify-center items-center h-full">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-sky-600"></div>
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="text-red-600 bg-red-100 p-4 rounded-md shadow flex items-center gap-2">
-          <AlertCircle size={20} /> <span>Error: {error}</span>
+          <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-navy-900"></div>
         </div>
       );
     }
@@ -282,7 +302,7 @@ useEffect(() => {
   if (status === "loading" || !session) {
     return (
       <div className="flex justify-center items-center h-screen bg-slate-100">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-sky-600"></div>
+        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-navy-900"></div>
       </div>
     );
   }
@@ -293,6 +313,19 @@ useEffect(() => {
       <div className="flex-1 flex flex-col">
         <Header userName={session.user?.fullName || "Admin"} />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+          {Object.keys(errors).length > 0 && (
+            <div className="mb-4 text-red-700 bg-red-50 border border-red-200 p-4 rounded-md shadow-sm flex items-start gap-2">
+              <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold">Sebagian data gagal dimuat (akan dicoba lagi otomatis):</p>
+                <ul className="list-disc ml-5 mt-1">
+                  {Object.entries(errors).map(([key, message]) => (
+                    <li key={key}>{message}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
           {renderPageContent()}
         </main>
       </div>

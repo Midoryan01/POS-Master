@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_AND_KASIR, ADMIN_ONLY } from "@/lib/requireRole";
 import {
   deleteStoredProductImage,
   uploadProductImageToUploadThing,
@@ -9,6 +10,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(request, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
+
   try {
     const numericId = parseInt(params.id, 10);
     if (isNaN(numericId)) {
@@ -34,7 +38,7 @@ export async function GET(
   } catch (error) {
     console.error("Error fetching product image:", error);
     return NextResponse.json(
-      { message: "Gagal mengambil gambar produk", error: String(error) },
+      { message: "Gagal mengambil gambar produk" },
       { status: 500 }
     );
   }
@@ -44,6 +48,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   let uploadedUrl: string | null = null;
   try {
     const numericId = parseInt(params.id, 10);

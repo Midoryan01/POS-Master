@@ -40,7 +40,7 @@ const PaginationControls: React.FC<PaginationControlsProps> = ({
         <select
           value={itemsPerPage}
           onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-          className="p-1.5 border border-slate-300 rounded-md bg-white focus:ring-1 focus:ring-sky-500 focus:border-sky-500"
+          className="p-1.5 border border-slate-300 rounded-md bg-white focus:ring-1 focus:ring-navy-800 focus:border-navy-800"
           aria-label="Items per page"
         >
           {[10, 25, 50, 100].map(size => (

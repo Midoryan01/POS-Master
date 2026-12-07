@@ -1,8 +1,12 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
 import { Decimal } from "@prisma/client/runtime/library";
+import { requireRole, ADMIN_ONLY, ADMIN_AND_KASIR } from "@/lib/requireRole";
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const orders = await prisma.order.findMany({
       include: {
@@ -37,18 +41,36 @@ export async function GET(req: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireRole(request, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
+
+  // Kasir diambil dari session login, BUKAN dari body request
+  const cashierId = auth.userId;
+
   try {
     const {
       customerName,
-      cashierId,
       items,
       paymentMethod,
       amountPaid
     } = await request.json();
 
     // Validasi input
-    if (!cashierId || !Array.isArray(items) || items.length === 0 || !paymentMethod || !amountPaid) {
-      return NextResponse.json({ error: "Data tidak lengkap." }, { status: 400 });
+    if (!Array.isArray(items) || items.length === 0 || !paymentMethod || !amountPaid) {
+      return NextResponse.json({ error: "Data tidak lengkap.", message: "Data tidak lengkap." }, { status: 400 });
+    }
+
+    const invalidItem = items.some(
+      (item: any) =>
+        !Number.isInteger(item?.productId) ||
+        !Number.isInteger(item?.quantity) ||
+        item.quantity <= 0
+    );
+    if (invalidItem || !(Number(amountPaid) > 0)) {
+      return NextResponse.json(
+        { error: "Data item atau pembayaran tidak valid.", message: "Data item atau pembayaran tidak valid." },
+        { status: 400 }
+      );
     }
 
     // Mulai transaksi
@@ -73,7 +95,7 @@ export async function POST(request: NextRequest) {
       const order = await tx.order.create({
         data: {
           customerName: customerName || "Walk-in",
-          cashierId: parseInt(cashierId),
+          cashierId,
           status: "COMPLETED",
           totalAmount,
           amountPaid: new Decimal(amountPaid),
@@ -121,7 +143,7 @@ export async function POST(request: NextRequest) {
             productId: product.id,
             quantity: -item.quantity,
             type: "SALE",
-            userId: parseInt(cashierId),
+            userId: cashierId,
             buyPrice: product.buyPrice,
             notes: `Penjualan melalui order #${orderNumber}`
           }
@@ -130,7 +152,10 @@ export async function POST(request: NextRequest) {
 
       return await tx.order.findUnique({
         where: { id: order.id },
-        include: { items: true }
+        include: {
+          items: true,
+          cashier: { select: { id: true, username: true, fullName: true } },
+        }
       });
     }, {
       maxWait: 10000, 
@@ -140,6 +165,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(newOrder, { status: 201 });
   } catch (error: any) {
     console.error("Gagal membuat pesanan:", error);
-    return NextResponse.json({ error: error.message || "Server error." }, { status: 500 });
+    const message = error.message || "Server error.";
+    return NextResponse.json({ error: message, message }, { status: 500 });
   }
 }

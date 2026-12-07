@@ -7,6 +7,7 @@ import React from "react";
 // PERBAIKAN: Impor tipe CartItem untuk type safety yang lebih baik
 import { TransactionDetails, CartItem } from "@/app/cashier/types";
 
+import { formatRupiah } from "@/app/utils/formatRupiah";
 export const SuccessAndReceiptView = ({
   details,
 }: {
@@ -41,7 +42,7 @@ export const SuccessAndReceiptView = ({
         <div className="flex flex-col sm:flex-row gap-4">
           <button
             onClick={handlePrint}
-            className="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+            className="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
           >
             <Printer size={18} /> Cetak Struk
           </button>
@@ -93,12 +94,12 @@ export const SuccessAndReceiptView = ({
                 <div className="item-main-line">
                   <span className="item-name">{item.name}</span>
                   <span className="item-total">
-                    Rp{(item.sellPrice * item.quantity).toLocaleString("id-ID")}
+                    {formatRupiah(item.sellPrice * item.quantity)}
                   </span>
                 </div>
                 <div className="item-detail-line">
                   <span>
-                    {item.quantity} x @{item.sellPrice.toLocaleString("id-ID")}
+                    {item.quantity} x {formatRupiah(item.sellPrice)}
                   </span>
                 </div>
               </div>
@@ -109,7 +110,7 @@ export const SuccessAndReceiptView = ({
           <div className="totals">
             <div className="totals-row total-amount">
               <span>TOTAL</span>
-              <span>Rp{details.totalAmount.toLocaleString("id-ID")}</span>
+              <span>{formatRupiah(details.totalAmount)}</span>
             </div>
             {details.paymentMethod.toUpperCase() === "CASH" &&
               typeof details.cashReceived === "number" && (
@@ -117,13 +118,13 @@ export const SuccessAndReceiptView = ({
                   <div className="totals-row">
                     <span>TUNAI</span>
                     <span>
-                      Rp{details.cashReceived.toLocaleString("id-ID")}
+                      {formatRupiah(details.cashReceived)}
                     </span>
                   </div>
                   <div className="totals-row total-change">
                     <span>KEMBALI</span>
                     <span>
-                      Rp{(details.changeGiven ?? 0).toLocaleString("id-ID")}
+                      {formatRupiah(details.changeGiven ?? 0)}
                     </span>
                   </div>
                 </React.Fragment>

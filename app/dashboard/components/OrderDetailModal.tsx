@@ -6,6 +6,7 @@ import ProductImage from '@/app/components/ProductImage';
 import { XCircle, Package, ShoppingCart, User, Calendar, CreditCardIcon, Hash, Info, UserCircle, CheckCircle } from 'lucide-react';
 import type { Order, OrderItem } from '../types'; 
 
+import { formatRupiah } from '@/app/utils/formatRupiah';
 interface OrderDetailModalProps {
   order: Order | null;
   onClose: () => void;
@@ -26,7 +27,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
       <div className="bg-white p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-2xl max-h-[95vh] flex flex-col">
         <div className="flex justify-between items-center mb-6 pb-3 border-b border-slate-200">
           <h2 className="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
-            <ShoppingCart size={26} className="text-sky-600"/> Detail Pesanan: #{order.orderNumber}
+            <ShoppingCart size={26} className="text-navy-900"/> Detail Pesanan: #{order.orderNumber}
           </h2>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
             <XCircle size={28} />
@@ -63,6 +64,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
                     <table className="w-full text-sm">
                         <thead className="bg-slate-100">
                         <tr>
+                            <th className="p-2.5 text-center font-semibold text-slate-600 w-10">No</th>
                             <th className="p-2.5 text-left font-semibold text-slate-600">Produk</th>
                             <th className="p-2.5 text-center font-semibold text-slate-600 w-20">Kuantitas</th>
                             <th className="p-2.5 text-right font-semibold text-slate-600 w-32">Harga Satuan</th>
@@ -70,8 +72,9 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
                         </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
-                        {validatedItems.map((item: OrderItem) => (
+                        {validatedItems.map((item: OrderItem, index: number) => (
                             <tr key={item.id}>
+                            <td className="p-2.5 text-center text-slate-500">{index + 1}</td>
                             <td className="p-2.5 text-slate-700">
                                 <div className="flex items-center gap-2">
                                 {item.product.imageUrl ? (
@@ -83,8 +86,8 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
                                 </div>
                             </td>
                             <td className="p-2.5 text-slate-600 text-center">{item.quantity}</td>
-                            <td className="p-2.5 text-slate-600 text-right">Rp{item.sellPrice.toLocaleString('id-ID')}</td>
-                            <td className="p-2.5 text-slate-800 text-right font-medium">Rp{item.subtotal.toLocaleString('id-ID')}</td>
+                            <td className="p-2.5 text-slate-600 text-right">{formatRupiah(item.sellPrice)}</td>
+                            <td className="p-2.5 text-slate-800 text-right font-medium">{formatRupiah(item.subtotal)}</td>
                             </tr>
                         ))}
                         </tbody>
@@ -96,8 +99,8 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
             <section className="mt-6 pt-4 border-t border-slate-300">
                 <div className="flex justify-end items-center gap-4">
                     <span className="text-md font-semibold text-slate-700">Total Keseluruhan:</span>
-                    <span className="text-xl font-bold text-sky-600">
-                        Rp{Number(order.totalAmount).toLocaleString('id-ID')}
+                    <span className="text-xl font-bold text-navy-900">
+                        {formatRupiah(order.totalAmount)}
                     </span>
                 </div>
                 {/* Bisa tambahkan info diskon, pajak, dll jika ada */}
@@ -109,7 +112,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
           {/* <button 
             type="button" 
             onClick={() => alert(`Cetak ulang struk: ${order.orderNumber}`)}
-            className="px-4 py-2 text-sm font-medium text-sky-700 bg-sky-100 hover:bg-sky-200 rounded-lg transition-colors"
+            className="px-4 py-2 text-sm font-medium text-navy-950 bg-navy-100 hover:bg-navy-200 rounded-lg transition-colors"
           >
             Cetak Ulang Struk
           </button> */}
@@ -129,7 +132,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ order, onClose }) =
 // Komponen helper untuk item info di modal detail
 const InfoItem = ({ icon: Icon, label, value, valueClassName = "text-slate-800" }: { icon: React.ElementType, label: string, value: string | number, valueClassName?: string }) => (
     <div className="flex items-start gap-2">
-        <Icon className="h-4 w-4 text-sky-600 mt-0.5 flex-shrink-0" />
+        <Icon className="h-4 w-4 text-navy-900 mt-0.5 flex-shrink-0" />
         <div>
             <span className="font-medium text-slate-500">{label}:</span> <span className={valueClassName}>{value}</span>
         </div>

@@ -29,7 +29,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
                 Sebelumnya
             </button>
             <span className="text-slate-700 text-sm">
-                Halaman <strong className="text-sky-600">{currentPage}</strong> dari {totalPages}
+                Halaman <strong className="text-brand-600">{currentPage}</strong> dari {totalPages}
             </span>
             <button
                 onClick={handleNext}

@@ -4,6 +4,7 @@ import ProductImage from '@/app/components/ProductImage';
 import { CartItem } from '../types';
 import { ShoppingCart, PlusCircle, MinusCircle, ArrowRight } from 'lucide-react';
 
+import { formatRupiah } from "@/app/utils/formatRupiah";
 // Definisikan props untuk komponen ini
 interface CartSidebarProps {
   cart: CartItem[];
@@ -18,7 +19,7 @@ export default function CartSidebar({ cart, updateQuantityInCart, calculateTotal
       <div className="h-full flex flex-col">
         <div className="p-5 sm:p-6 border-b border-slate-200">
           <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2.5">
-            <ShoppingCart className="text-sky-600" /> Keranjang
+            <ShoppingCart className="text-brand-600" /> Keranjang
           </h2>
         </div>
 
@@ -35,7 +36,7 @@ export default function CartSidebar({ cart, updateQuantityInCart, calculateTotal
                 {item.imageUrl && <ProductImage src={item.imageUrl} alt={item.name} width={48} height={48} className="w-12 h-12 rounded-md object-cover flex-shrink-0"/>}
                 <div className="flex-grow min-w-0">
                   <p className="text-sm font-semibold text-slate-700 truncate" title={item.name}>{item.name}</p>
-                  <p className="text-xs text-slate-500">Rp{item.sellPrice.toLocaleString('id-ID')}</p>
+                  <p className="text-xs text-slate-500">{formatRupiah(item.sellPrice)}</p>
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button onClick={() => updateQuantityInCart(item.id, -1)} className="p-1 text-red-500 hover:text-red-700 rounded-full hover:bg-red-100 transition-colors">
@@ -55,13 +56,13 @@ export default function CartSidebar({ cart, updateQuantityInCart, calculateTotal
           <div className="p-5 sm:p-6 mt-auto border-t border-slate-200 bg-white shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex justify-between items-center mb-4">
               <p className="text-base font-semibold text-slate-800">Total:</p>
-              <p className="text-2xl font-bold text-sky-600">
-                Rp{calculateTotal().toLocaleString('id-ID')}
+              <p className="text-2xl font-bold text-brand-600">
+                {formatRupiah(calculateTotal())}
               </p>
             </div>
             <button
               onClick={handleCheckout}
-              className="w-full bg-sky-600 text-white py-3 rounded-lg text-base font-semibold hover:bg-sky-700 focus:ring-4 focus:ring-sky-300 transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-brand-600 text-white py-3 rounded-lg text-base font-semibold hover:bg-brand-700 focus:ring-4 focus:ring-brand-300 transition-colors flex items-center justify-center gap-2"
             >
               Lanjut ke Pembayaran <ArrowRight size={18} />
             </button>

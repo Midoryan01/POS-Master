@@ -183,7 +183,7 @@ export default function CashierPage() {
   if (status === "loading") {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
-        <div className="h-16 w-16 animate-spin rounded-full border-t-2 border-b-2 border-sky-500"></div>
+        <div className="h-16 w-16 animate-spin rounded-full border-t-2 border-b-2 border-brand-500"></div>
       </div>
     );
   }

@@ -6,6 +6,7 @@ import type { Order } from '../types';
 import OrderDetailModal from '../components/OrderDetailModal';
 import PaginationControls from '../components/PaginationControls'; 
 
+import { formatRupiah } from '@/app/utils/formatRupiah';
 interface TransactionViewProps {
     orders: Order[];
     isLoading: boolean;
@@ -74,7 +75,7 @@ const TransactionView: React.FC<TransactionViewProps> = ({ orders, isLoading, fe
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Riwayat Transaksi</h1>
-                <button onClick={handleRefresh} disabled={isLoading} className="bg-sky-600 text-white px-4 py-2.5 rounded-lg hover:bg-sky-700 transition-colors flex items-center gap-2 text-sm font-medium disabled:opacity-70">
+                <button onClick={handleRefresh} disabled={isLoading} className="bg-navy-900 text-white px-4 py-2.5 rounded-lg hover:bg-navy-950 transition-colors flex items-center gap-2 text-sm font-medium disabled:opacity-70">
                     <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} /> Refresh Data
                 </button>
             </div>
@@ -84,7 +85,7 @@ const TransactionView: React.FC<TransactionViewProps> = ({ orders, isLoading, fe
                     <div className="lg:col-span-2">
                         <label htmlFor="searchTerm" className="block text-xs font-medium text-slate-600 mb-1">Cari Transaksi</label>
                         <div className="relative">
-                            <input type="text" id="searchTerm" placeholder="No. Order, Pelanggan, atau Kasir..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full p-2.5 pl-10 border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 text-sm" />
+                            <input type="text" id="searchTerm" placeholder="No. Order, Pelanggan, atau Kasir..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full p-2.5 pl-10 border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-navy-800 text-sm" />
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
                         </div>
                     </div>
@@ -115,6 +116,7 @@ const TransactionView: React.FC<TransactionViewProps> = ({ orders, isLoading, fe
                     <table className="w-full min-w-[1000px]">
                         <thead className="bg-slate-100 border-b border-slate-200">
                             <tr>
+                                <th className="p-3 text-center text-xs font-semibold text-slate-500 uppercase w-12">No</th>
                                 <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">No. Order</th>
                                 <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Tanggal</th>
                                 <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Pelanggan</th>
@@ -127,16 +129,17 @@ const TransactionView: React.FC<TransactionViewProps> = ({ orders, isLoading, fe
                         </thead>
                         <tbody className="divide-y divide-slate-200">
                             {/* 5. Gunakan data yang sudah dipotong */}
-                            {paginatedOrders.map(order => (
+                            {paginatedOrders.map((order, index) => (
                                 <tr key={order.id} className="hover:bg-slate-50/50">
-                                    <td className="p-3 text-sm text-sky-600 font-medium">{order.orderNumber}</td>
+                                    <td className="p-3 text-sm text-slate-500 text-center">{(currentPage - 1) * itemsPerPage + index + 1}</td>
+                                    <td className="p-3 text-sm text-navy-700 font-medium">{order.orderNumber}</td>
                                     <td className="p-3 text-sm text-slate-500">{new Date(order.orderDate).toLocaleString('id-ID', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</td>
                                     <td className="p-3 text-sm text-slate-700">{order.customerName || 'Pelanggan Umum'}</td>
                                     <td className="p-3 text-sm text-slate-500">{order.cashier.fullName}</td>
-                                    <td className="p-3 text-sm text-slate-700 text-right">Rp{order.totalAmount.toLocaleString('id-ID')}</td>
+                                    <td className="p-3 text-sm text-slate-700 text-right">{formatRupiah(order.totalAmount)}</td>
                                     <td className="p-3 text-sm text-slate-500">{order.paymentMethod}</td>
                                     <td className="p-3 text-center"><span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${order.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : order.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{order.status}</span></td>
-                                    <td className="p-3 text-center"><button onClick={() => setSelectedOrder(order)} title="Lihat Detail" className="text-sky-600 hover:text-sky-800 p-1.5 rounded-md hover:bg-sky-100 flex items-center gap-1 mx-auto text-xs"><Eye size={16} /> Detail</button></td>
+                                    <td className="p-3 text-center"><button onClick={() => setSelectedOrder(order)} title="Lihat Detail" className="text-navy-700 hover:text-navy-900 p-1.5 rounded-md hover:bg-navy-100 flex items-center gap-1 mx-auto text-xs"><Eye size={16} /> Detail</button></td>
                                 </tr>
                             ))}
                         </tbody>

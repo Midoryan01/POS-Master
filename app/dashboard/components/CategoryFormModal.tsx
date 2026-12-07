@@ -78,7 +78,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({ category, onClose
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             required
-                            className="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500"
+                            className="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-navy-800 focus:border-navy-800"
                         />
                     </div>
                     <div>
@@ -88,7 +88,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({ category, onClose
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             rows={3}
-                            className="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500"
+                            className="w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-navy-800 focus:border-navy-800"
                         />
                     </div>
                     {error && <p className="text-sm text-red-600 bg-red-100 p-2 rounded-md">{error}</p>}
@@ -96,7 +96,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({ category, onClose
                         <button type="button" onClick={onClose} disabled={isLoading} className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">
                             Batal
                         </button>
-                        <button type="submit" disabled={isLoading} className="px-4 py-2 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg disabled:bg-sky-300">
+                        <button type="submit" disabled={isLoading} className="px-4 py-2 text-sm font-medium text-white bg-navy-900 hover:bg-navy-950 rounded-lg disabled:bg-navy-300">
                             {isLoading ? 'Menyimpan...' : 'Simpan Kategori'}
                         </button>
                     </div>

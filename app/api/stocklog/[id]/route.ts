@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_ONLY } from "@/lib/requireRole";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   const { id } = params;
   const numericId = Number(id);
 
@@ -45,6 +49,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   const { id } = params;
   const numericId = Number(id);
 
@@ -96,6 +103,9 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   const { id } = params;
   const numericId = Number(id);
 

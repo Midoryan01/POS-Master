@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma'; // Sesuaikan path ke prisma client Anda
+import { requireRole, ADMIN_ONLY } from "@/lib/requireRole";
 import { startOfDay, endOfDay, subDays } from 'date-fns';
 
 export async function GET(request: Request) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     // --- 1. Kalkulasi Data Ringkasan Utama ---
     const totalRevenueResult = await prisma.order.aggregate({

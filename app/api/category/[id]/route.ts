@@ -1,15 +1,15 @@
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { NextRequest } from 'next/server';
+import { NextResponse, NextRequest } from 'next/server';
+import prisma from '@/lib/prisma';
+import { requireRole, ADMIN_ONLY, ADMIN_AND_KASIR } from '@/lib/requireRole';
 
-
-const prisma = new PrismaClient();
-
-// GET category by ID
+// GET category by ID (admin & kasir)
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireRole(req, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id } = await context.params;
     const numericId = Number(id);
@@ -30,7 +30,7 @@ export async function GET(
             stock: true,
             supplier: true,
             sku: true,
-          }
+          },
         },
       },
     });
@@ -39,41 +39,26 @@ export async function GET(
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
 
-    // Transform the data to ensure proper formatting
-    const transformedCategory = {
-      id: category.id,
-      name: category.name,
-      description: category.description,
-      createdAt: category.createdAt,
-      updatedAt: category.updatedAt,
-      products: category.products.map(product => ({
-        id: product.id,
-        name: product.name,
-        description: product.description,
-        sellPrice: product.sellPrice,
-        stock: product.stock,
-        supplier: product.supplier,
-        sku: product.sku,
-      }))
-    };
-
-    return NextResponse.json(transformedCategory);
+    return NextResponse.json(category);
   } catch (error) {
     console.error('Error fetching category:', error);
     return NextResponse.json({ error: 'Failed to fetch category' }, { status: 500 });
   }
 }
 
+// PATCH category (admin)
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { name, description } = await req.json();
-  
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
+    const { name, description } = await req.json();
+
     const categoryId = parseInt((await params).id);
     if (isNaN(categoryId)) {
       return NextResponse.json({ error: 'Invalid category ID' }, { status: 400 });
     }
 
-    // Validasi input minimal (sesuai kebutuhan)
     if (!name && !description) {
       return NextResponse.json(
         { error: 'At least one of name or description is required' },
@@ -81,7 +66,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       );
     }
 
-    // Mencari category yang akan diupdate
     const existingCategory = await prisma.category.findUnique({
       where: { id: categoryId },
     });
@@ -90,7 +74,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
 
-    // Update category
     const updatedCategory = await prisma.category.update({
       where: { id: categoryId },
       data: {
@@ -106,16 +89,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (error.code === 'P2025') {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
+    if (error.code === 'P2002') {
+      return NextResponse.json({ error: 'A category with this name already exists' }, { status: 409 });
+    }
 
     return NextResponse.json({ error: 'Failed to update category' }, { status: 500 });
   }
 }
 
-// DELETE category
+// DELETE category (admin)
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireRole(req, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   const { id } = await context.params;
 
   try {

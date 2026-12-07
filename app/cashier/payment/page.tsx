@@ -21,6 +21,7 @@ import { TransactionDetails, CartItem } from "@/app/cashier/types";
 import LoadingSpinner from "../components/LoadingSpinner";
 import React from "react";
 
+import { formatRupiah } from "@/app/utils/formatRupiah";
 // Komponen Sukses dan Struk
 const SuccessAndReceiptView = ({
   details,
@@ -58,7 +59,7 @@ const SuccessAndReceiptView = ({
         <div className="flex flex-col sm:flex-row gap-4">
           <button
             onClick={handlePrint}
-            className="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+            className="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
           >
             <Printer size={18} /> Cetak Struk
           </button>
@@ -113,11 +114,10 @@ const SuccessAndReceiptView = ({
                   <tr>
                     <td className="price-detail">{item.quantity}x</td>
                     <td className="price-detail">
-                      @{item.sellPrice.toLocaleString("id-ID")}
+                      {formatRupiah(item.sellPrice)}
                     </td>
                     <td className="price-total">
-                      Rp
-                      {(item.sellPrice * item.quantity).toLocaleString("id-ID")}
+                      {formatRupiah(item.sellPrice * item.quantity)}
                     </td>
                   </tr>
                 </React.Fragment>
@@ -128,7 +128,7 @@ const SuccessAndReceiptView = ({
           <div className="totals">
             <div className="totals-row total-amount">
               <span>TOTAL</span>
-              <span>Rp{details.totalAmount.toLocaleString("id-ID")}</span>
+              <span>{formatRupiah(details.totalAmount)}</span>
             </div>
             {details.paymentMethod.toUpperCase() === "CASH" &&
               typeof details.cashReceived === "number" && (
@@ -136,13 +136,13 @@ const SuccessAndReceiptView = ({
                   <div className="totals-row">
                     <span>TUNAI</span>
                     <span>
-                      Rp{details.cashReceived.toLocaleString("id-ID")}
+                      {formatRupiah(details.cashReceived)}
                     </span>
                   </div>
                   <div className="totals-row total-change">
                     <span>KEMBALI</span>
                     <span>
-                      Rp{(details.changeGiven ?? 0).toLocaleString("id-ID")}
+                      {formatRupiah(details.changeGiven ?? 0)}
                     </span>
                   </div>
                 </>
@@ -373,7 +373,7 @@ export default function PaymentPage() {
 
     const orderPayload = {
       customerName: customerName.trim() || "PELANGGAN",
-      cashierId: session?.user?.id || "unknown-cashier",
+      // cashierId tidak dikirim: server mengambilnya dari session login
       items: cartItems.map((item) => ({
         productId: item.id,
         quantity: item.quantity,
@@ -452,12 +452,12 @@ export default function PaymentPage() {
         <header className="mb-6">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-sky-600 hover:text-sky-700 font-medium transition-colors mb-4 text-sm"
+            className="flex items-center gap-2 text-brand-600 hover:text-brand-700 font-medium transition-colors mb-4 text-sm"
           >
             <ArrowLeft size={18} /> Kembali ke Kasir
           </button>
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 flex items-center gap-3">
-            <CreditCard className="text-sky-600" /> Detail Pembayaran
+            <CreditCard className="text-brand-600" /> Detail Pembayaran
           </h1>
         </header>
 
@@ -477,7 +477,7 @@ export default function PaymentPage() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="cth: Budi (Opsional)"
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-sky-500 focus:border-sky-500"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500"
               />
             </section>
 
@@ -498,8 +498,8 @@ export default function PaymentPage() {
                     className={`p-4 border rounded-lg text-left transition-all duration-200 ease-in-out flex items-center justify-center gap-3 text-sm font-semibold
                       ${
                         paymentMethod === method.name
-                          ? "bg-sky-600 text-white ring-2 ring-sky-400 shadow-md"
-                          : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 hover:border-sky-400"
+                          ? "bg-brand-600 text-white ring-2 ring-brand-400 shadow-md"
+                          : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 hover:border-brand-400"
                       }`}
                   >
                     {method.icon}
@@ -511,8 +511,8 @@ export default function PaymentPage() {
 
             {/* Hanya CASH yang aktif */}
             {paymentMethod === "CASH" && (
-              <section className="p-4 bg-sky-50 border border-sky-200 rounded-lg">
-                <h3 className="text-lg font-semibold text-sky-700 mb-3">
+              <section className="p-4 bg-brand-50 border border-brand-200 rounded-lg">
+                <h3 className="text-lg font-semibold text-brand-700 mb-3">
                   Pembayaran Tunai
                 </h3>
                 <div>
@@ -528,7 +528,7 @@ export default function PaymentPage() {
                     value={cashReceived}
                     onChange={(e) => setCashReceived(e.target.value)}
                     placeholder="Contoh: 50000"
-                    className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 text-lg"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-lg"
                     autoFocus
                   />
                   {parseFloat(cashReceived) < totalAmount && cashReceived !== "" && (
@@ -576,13 +576,11 @@ export default function PaymentPage() {
                     <div>
                       <p className="text-slate-800 font-medium">{item.name}</p>
                       <p className="text-slate-500 text-xs">
-                        {item.quantity} x Rp
-                        {item.sellPrice.toLocaleString("id-ID")}
+                        {item.quantity} x {formatRupiah(item.sellPrice)}
                       </p>
                     </div>
                     <span className="text-slate-700 font-semibold">
-                      Rp
-                      {(item.sellPrice * item.quantity).toLocaleString("id-ID")}
+                      {formatRupiah(item.sellPrice * item.quantity)}
                     </span>
                   </div>
                 ))}
@@ -590,15 +588,15 @@ export default function PaymentPage() {
               <div className="mt-6 pt-4 border-t-2 border-dashed border-slate-300">
                 <div className="flex justify-between items-center">
                   <p className="text-lg font-bold text-slate-800">Total:</p>
-                  <p className="text-2xl font-extrabold text-sky-600">
-                    Rp{totalAmount.toLocaleString("id-ID")}
+                  <p className="text-2xl font-extrabold text-brand-600">
+                    {formatRupiah(totalAmount)}
                   </p>
                 </div>
                 {paymentMethod === "CASH" && parseFloat(cashReceived) > 0 && (
                   <div className="flex justify-between items-center mt-2 text-slate-700">
                     <p className="text-md font-medium">Tunai Diterima:</p>
                     <p className="text-lg font-bold">
-                      Rp{parseFloat(cashReceived).toLocaleString("id-ID")}
+                      {formatRupiah(parseFloat(cashReceived))}
                     </p>
                   </div>
                 )}
@@ -606,7 +604,7 @@ export default function PaymentPage() {
                   <div className="flex justify-between items-center mt-2 text-green-600">
                     <p className="text-md font-medium">Kembalian:</p>
                     <p className="text-lg font-bold">
-                      Rp{changeGiven.toLocaleString("id-ID")}
+                      {formatRupiah(changeGiven)}
                     </p>
                   </div>
                 )}

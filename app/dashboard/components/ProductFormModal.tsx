@@ -289,7 +289,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+              className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
             />
           </div>
 
@@ -311,7 +311,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 required
                 min="0"
                 step="any"
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
               />
             </div>
             <div>
@@ -330,7 +330,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 required
                 min="0"
                 step="any"
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
               />
             </div>
           </div>
@@ -352,7 +352,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 onChange={handleChange}
                 required
                 min="0"
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
               />
             </div>
             <div>
@@ -367,7 +367,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 id="categoryId"
                 value={formData.categoryId}
                 onChange={handleChange}
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 bg-white transition-shadow"
               >
                 <option value="">Pilih Kategori</option>
                 {categories.map((cat) => (
@@ -395,7 +395,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 value={formData.expiryDate}
                 onChange={handleChange}
                 required
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
               />
             </div>
             <div>
@@ -411,7 +411,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 id="supplier"
                 value={formData.supplier}
                 onChange={handleChange}
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
               />
             </div>
           </div>
@@ -430,7 +430,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-shadow"
+              className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-shadow"
             ></textarea>
           </div>
 
@@ -473,7 +473,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               )}
               <label
                 htmlFor="image-upload-input"
-                className={`cursor-pointer bg-white py-2 px-3 border border-slate-300 rounded-md shadow-sm text-sm leading-4 font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 flex items-center gap-2 ${
+                className={`cursor-pointer bg-white py-2 px-3 border border-slate-300 rounded-md shadow-sm text-sm leading-4 font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-800 flex items-center gap-2 ${
                   busy ? "opacity-50 pointer-events-none" : ""
                 }`}
               >
@@ -498,11 +498,11 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               <div className="mt-2">
                 <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-sky-600 h-1.5 transition-all duration-200"
+                    className="bg-navy-900 h-1.5 transition-all duration-200"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
-                <p className="text-xs text-sky-600 mt-1">
+                <p className="text-xs text-navy-900 mt-1">
                   Mengunggah gambar... {uploadProgress}%
                 </p>
               </div>
@@ -524,7 +524,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2.5 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg disabled:bg-slate-400 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
+              className="px-5 py-2.5 text-sm font-medium text-white bg-navy-900 hover:bg-navy-950 rounded-lg disabled:bg-slate-400 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
             >
               {busy ? (
                 <>

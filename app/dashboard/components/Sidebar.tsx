@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { LayoutDashboard, Package, ListOrdered, FileText, History, Users, Tags } from 'lucide-react';
 import type { Page } from './types/navigation';
 
@@ -35,8 +36,8 @@ const NavItem: React.FC<{
 
   // Menggabungkan class agar lebih mudah dibaca
   const baseClasses = "w-full flex items-center space-x-3 px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg transition-all duration-200 ease-in-out text-left";
-  const activeClasses = "bg-sky-600 text-white shadow-lg transform scale-105";
-  const inactiveClasses = "hover:bg-sky-700/80 hover:text-white";
+  const activeClasses = "bg-navy-700 text-white shadow-lg transform scale-105";
+  const inactiveClasses = "hover:bg-navy-800 hover:text-white";
   const finalClasses = `${baseClasses} ${isActive ? activeClasses : inactiveClasses}`;
 
   return (
@@ -52,9 +53,15 @@ const NavItem: React.FC<{
 // Komponen Sidebar Utama
 const Sidebar: React.FC<SidebarProps> = ({ currentPage, setCurrentPage }) => {
     return (
-        <aside className="w-60 md:w-64 bg-sky-800 text-sky-100 p-4 sm:p-6 flex flex-col print:hidden shadow-lg flex-shrink-0">
-            <div className="text-2xl md:text-3xl font-bold text-white text-center tracking-tight mb-6">
-                FrozenPOS
+        <aside className="w-60 md:w-64 bg-navy-900 text-navy-100 p-4 sm:p-6 flex flex-col print:hidden shadow-lg flex-shrink-0">
+            <div className="flex flex-col items-center mb-6">
+                <div className="bg-white rounded-xl p-1.5 shadow-md">
+                    <Image src="/Logo.png" alt="Logo Warung Wongkito" width={96} height={68} className="h-auto w-24" priority />
+                </div>
+                <div className="mt-3 text-xl md:text-2xl font-bold text-white text-center tracking-tight">
+                    Warung Wongkito
+                </div>
+                <div className="text-xs text-navy-300">Pempek Palembang</div>
             </div>
             <nav className="flex-1">
                 <ul className="space-y-2">
@@ -68,8 +75,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, setCurrentPage }) => {
                     ))}
                 </ul>
             </nav>
-            <div className="mt-auto text-center text-xs text-sky-300 pt-6">
-                © {new Date().getFullYear()} FrozenFood POS
+            <div className="mt-auto text-center text-xs text-navy-300 pt-6">
+                © {new Date().getFullYear()} Warung Wongkito POS
             </div>
         </aside>
     );

@@ -21,7 +21,7 @@ const ThSortable: React.FC<ThSortableProps> = ({ name, sortKey, requestSort, sor
     
     return (
         <th 
-            className={`p-3 text-${align} text-xs font-semibold text-slate-500 uppercase tracking-wider ${sortKey ? 'cursor-pointer hover:bg-slate-200/70' : ''} transition-colors ${className}`}
+            className={`p-3 text-${align} text-xs font-semibold text-slate-500 uppercase tracking-wider select-none ${sortKey ? 'cursor-pointer hover:bg-slate-200/70' : 'cursor-default'} transition-colors ${className}`}
             onClick={() => sortKey && requestSort(sortKey)}
         >
             <div className={`flex items-center ${align === 'right' ? 'justify-end' : align === 'center' ? 'justify-center' : 'justify-start'}`}>

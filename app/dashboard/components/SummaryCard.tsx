@@ -15,7 +15,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   title,
   value,
   icon: Icon,
-  color = 'bg-sky-600', 
+  color = 'bg-navy-900', 
   description,
 }) => {
   return (

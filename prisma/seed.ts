@@ -71,12 +71,10 @@ async function main() {
   // --- 2. Seed Categories ---
   console.log('Seeding Categories...');
   const categoriesData = [
-    { name: 'Daging Beku', description: 'Berbagai macam daging beku berkualitas.' },
-    { name: 'Seafood Beku', description: 'Ikan, udang, cumi, dan hasil laut beku lainnya.' },
-    { name: 'Sayuran Beku', description: 'Sayuran segar yang dibekukan untuk menjaga nutrisi.' },
-    { name: 'Siap Saji Beku', description: 'Makanan siap saji yang praktis, tinggal dipanaskan.' },
-    { name: 'Es Krim & Dessert', description: 'Berbagai pilihan es krim dan makanan penutup beku.' },
-    { name: 'Roti & Pastry Beku', description: 'Roti dan pastry yang bisa dipanggang kapan saja.' },
+    { name: 'Paket Pempek', description: 'Paket pempek Palembang lengkap dengan cuko.' },
+    { name: 'Pempek Satuan', description: 'Pempek Palembang asli ikan tenggiri per jenis.' },
+    { name: 'Tekwan & Model', description: 'Olahan ikan tenggiri berkuah kaldu udang.' },
+    { name: 'Cuko & Pelengkap', description: 'Cuko khas Palembang dan pelengkap lainnya.' },
   ];
 
   const createdCategories = [];
@@ -94,50 +92,47 @@ async function main() {
   }
 
 
-  // --- 3. Seed Products (Frozen Food) ---
+  // --- 3. Seed Products (Pempek Palembang Warung Wongkito) ---
+  // Catatan: harga di bawah hanya contoh, sesuaikan dengan harga jual sebenarnya.
   console.log('Seeding Products...');
-  const defaultImageUrl = '/no-image.svg'; // Path ke gambar default di folder public
+  const defaultImageUrl = '/Produk-Pempek.jpeg'; // Gambar menu default di folder public
+  const inMonths = (months: number) => new Date(new Date().setMonth(new Date().getMonth() + months));
 
   const productsData = [
-    // Daging Beku
     {
-      name: 'Dada Ayam Fillet Beku', sku: 'FRZ-CHKN-BRST-001', buyPrice: new Decimal('45000.00'), sellPrice: new Decimal('55000.00'), stock: 100,
-      description: 'Dada ayam fillet tanpa tulang, 1kg.', supplier: 'Supplier Ayam Segar', expiryDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
-      categoryId: createdCategories.find(c => c.name === 'Daging Beku')?.id, imageUrl: defaultImageUrl
+      name: 'Pempek Family Pack', sku: 'PMP-PKT-FAMILY-001', buyPrice: new Decimal('90000.00'), sellPrice: new Decimal('120000.00'), stock: 40,
+      description: 'Lenjer 6, telur 6, adaan 4, kulit 4 + 1 botol cuko.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(3),
+      categoryId: createdCategories.find(c => c.name === 'Paket Pempek')?.id, imageUrl: '/Pempek-Familypack.jpeg'
     },
     {
-      name: 'Daging Sapi Giling Beku', sku: 'FRZ-BEEF-GRND-001', buyPrice: new Decimal('70000.00'), sellPrice: new Decimal('85000.00'), stock: 80,
-      description: 'Daging sapi giling premium, 500g.', supplier: 'Supplier Daging Premium', expiryDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
-      categoryId: createdCategories.find(c => c.name === 'Daging Beku')?.id, imageUrl: defaultImageUrl
-    },
-    // Seafood Beku
-    {
-      name: 'Udang Kupas Beku', sku: 'FRZ-SHRMP-PEEL-001', buyPrice: new Decimal('80000.00'), sellPrice: new Decimal('100000.00'), stock: 60,
-      description: 'Udang kupas segar beku, 500g.', supplier: 'Supplier Seafood Nusantara', expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 6)),
-      categoryId: createdCategories.find(c => c.name === 'Seafood Beku')?.id, imageUrl: defaultImageUrl
-    },
-    // Sayuran Beku
-    {
-      name: 'Brokoli Beku', sku: 'FRZ-VEG-BROC-001', buyPrice: new Decimal('15000.00'), sellPrice: new Decimal('22000.00'), stock: 120,
-      description: 'Potongan brokoli segar yang dibekukan, 500g.', supplier: 'Petani Lokal Organik', expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 9)),
-      categoryId: createdCategories.find(c => c.name === 'Sayuran Beku')?.id, imageUrl: defaultImageUrl
-    },
-    // Siap Saji Beku
-    {
-      name: 'Nugget Ayam Original', sku: 'FRZ-RTE-NUGGET-001', buyPrice: new Decimal('25000.00'), sellPrice: new Decimal('35000.00'), stock: 150,
-      description: 'Nugget ayam rasa original, 500g.', supplier: 'Pabrik Makanan Olahan', expiryDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
-      categoryId: createdCategories.find(c => c.name === 'Siap Saji Beku')?.id, imageUrl: defaultImageUrl
+      name: 'Pempek Kapal Selam isi 2', sku: 'PMP-PKT-KAPAL-001', buyPrice: new Decimal('35000.00'), sellPrice: new Decimal('50000.00'), stock: 50,
+      description: 'Kapal selam isi 2 + 1 botol cuko.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(3),
+      categoryId: createdCategories.find(c => c.name === 'Paket Pempek')?.id, imageUrl: '/Pempek-KapalSelam.jpeg'
     },
     {
-      name: 'Kentang Goreng Beku (Shoestring)', sku: 'FRZ-RTE-FRIES-001', buyPrice: new Decimal('20000.00'), sellPrice: new Decimal('28000.00'), stock: 200,
-      description: 'Kentang goreng potongan shoestring, 1kg.', supplier: 'Pabrik Makanan Olahan', expiryDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
-      categoryId: createdCategories.find(c => c.name === 'Siap Saji Beku')?.id, imageUrl: defaultImageUrl
+      name: 'Pempek Personal isi 4', sku: 'PMP-PKT-PERSONAL-001', buyPrice: new Decimal('20000.00'), sellPrice: new Decimal('30000.00'), stock: 60,
+      description: 'Lenjer, telur, adaan, dan kulit + cuko.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(3),
+      categoryId: createdCategories.find(c => c.name === 'Paket Pempek')?.id, imageUrl: defaultImageUrl
     },
-    // Es Krim & Dessert
     {
-      name: 'Es Krim Cokelat Klasik', sku: 'FRZ-ICE-CHOC-001', buyPrice: new Decimal('18000.00'), sellPrice: new Decimal('25000.00'), stock: 70,
-      description: 'Es krim rasa cokelat klasik, 700ml.', supplier: 'Pabrik Es Krim Enak', expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 8)),
-      categoryId: createdCategories.find(c => c.name === 'Es Krim & Dessert')?.id, imageUrl: defaultImageUrl
+      name: 'Pempek Lenjer', sku: 'PMP-SAT-LENJER-001', buyPrice: new Decimal('8000.00'), sellPrice: new Decimal('12000.00'), stock: 80,
+      description: 'Pempek lenjer asli ikan tenggiri, per potong.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(3),
+      categoryId: createdCategories.find(c => c.name === 'Pempek Satuan')?.id, imageUrl: '/Frozen-food-Pempek.jpeg'
+    },
+    {
+      name: 'Tekwan Ikan Kuah Kaldu Udang', sku: 'PMP-TKW-IKAN-001', buyPrice: new Decimal('15000.00'), sellPrice: new Decimal('25000.00'), stock: 30,
+      description: 'Tekwan ikan tenggiri dengan kuah kaldu udang.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(1),
+      categoryId: createdCategories.find(c => c.name === 'Tekwan & Model')?.id, imageUrl: defaultImageUrl
+    },
+    {
+      name: 'Model Ikan Isi Tahu', sku: 'PMP-MDL-TAHU-001', buyPrice: new Decimal('15000.00'), sellPrice: new Decimal('25000.00'), stock: 30,
+      description: 'Model ikan isi tahu dengan kuah kaldu udang.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(1),
+      categoryId: createdCategories.find(c => c.name === 'Tekwan & Model')?.id, imageUrl: defaultImageUrl
+    },
+    {
+      name: 'Cuko Botol', sku: 'PMP-CUKO-BTL-001', buyPrice: new Decimal('7000.00'), sellPrice: new Decimal('12000.00'), stock: 100,
+      description: 'Cuko khas Palembang, 1 botol.', supplier: 'Produksi Warung Wongkito', expiryDate: inMonths(6),
+      categoryId: createdCategories.find(c => c.name === 'Cuko & Pelengkap')?.id, imageUrl: defaultImageUrl
     },
   ];
 
@@ -271,7 +266,7 @@ async function main() {
         });
         console.log(`Order (PENDING) dibuat: ${order2.orderNumber} oleh ${cashierUser2.fullName}`);
     } else {
-        console.log(`Produk ${createdProducts[4]?.name || 'Nugget'} tidak tersedia atau stok habis untuk Order 2.`);
+        console.log(`Produk ${createdProducts[4]?.name || 'Tekwan'} tidak tersedia atau stok habis untuk Order 2.`);
     }
   } else {
     console.log('Tidak cukup produk untuk membuat contoh order.');

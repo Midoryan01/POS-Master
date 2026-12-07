@@ -3,6 +3,7 @@ import ProductImage from '@/app/components/ProductImage';
 import { Product } from '../types';
 import { ShoppingCart } from 'lucide-react';
 
+import { formatRupiah } from "@/app/utils/formatRupiah";
 interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product) => void;
@@ -41,8 +42,8 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
             {product.category.name}
           </p>
         )}
-        <p className="text-xl font-bold text-sky-600 mb-2">
-          Rp{product.sellPrice.toLocaleString('id-ID')}
+        <p className="text-xl font-bold text-brand-600 mb-2">
+          {formatRupiah(product.sellPrice)}
         </p>
         <p className={`text-sm mb-4 font-medium ${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-orange-500' : 'text-red-600'}`}>
           Stok: {product.stock > 0 ? product.stock : 'Kosong'}
@@ -52,7 +53,7 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
           disabled={product.stock === 0}
           className={`w-full mt-auto text-white font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 ease-in-out flex items-center justify-center gap-2 
             ${product.stock > 0
-              ? 'bg-sky-500 hover:bg-sky-600 focus:ring-4 focus:ring-sky-300'
+              ? 'bg-brand-500 hover:bg-brand-600 focus:ring-4 focus:ring-brand-300'
               : 'bg-slate-400 cursor-not-allowed'
             }`}
         >

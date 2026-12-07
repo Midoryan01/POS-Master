@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+import { formatRupiah } from '@/app/utils/formatRupiah';
 // Tipe data yang telah diproses yang akan kita teruskan ke fungsi ini
 type ProcessedSoldItem = ReturnType<typeof Array.prototype.flatMap<any>>[0];
 
@@ -45,15 +46,16 @@ export const generateSalesReportPDF = (
     // Buat salinan array dan urutkan berdasarkan tanggal ascending
     const sortedItems = [...items].sort((a, b) => new Date(a.orderDate).getTime() - new Date(b.orderDate).getTime());
     
-    const tableColumns = ["Tanggal", "No. Order", "Produk", "Qty", "Harga Jual", "Profit"];
+    const tableColumns = ["No", "Tanggal", "No. Order", "Produk", "Qty", "Harga Jual", "Profit"];
     // Gunakan 'sortedItems' yang sudah diurutkan untuk membuat baris tabel
-    const tableRows = sortedItems.map(item => [
+    const tableRows = sortedItems.map((item, index) => [
+        index + 1,
         new Date(item.orderDate).toLocaleDateString('id-ID'),
         item.orderNumber,
         item.product.name,
         item.quantity,
-        `Rp${item.sellPrice.toLocaleString('id-ID')}`,
-        `Rp${item.profit.toLocaleString('id-ID')}`
+        `${formatRupiah(item.sellPrice)}`,
+        `${formatRupiah(item.profit)}`
     ]);
 
     autoTable(doc, {
@@ -61,18 +63,18 @@ export const generateSalesReportPDF = (
         body: tableRows,
         startY: 56,
         theme: 'grid',
-        headStyles: { fillColor: [41, 128, 185] },
+        headStyles: { fillColor: [31, 90, 150] },
     });
     
     const finalY = (doc as any).lastAutoTable.finalY || 200;
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     
-    const revenueText = `Total Pendapatan: Rp${totalRevenue.toLocaleString('id-ID')}`;
-    const profitText = `Total Keuntungan:  Rp${totalProfit.toLocaleString('id-ID')}`;
+    const revenueText = `Total Pendapatan: ${formatRupiah(totalRevenue)}`;
+    const profitText = `Total Keuntungan:  ${formatRupiah(totalProfit)}`;
     
     doc.text(revenueText, 14, finalY + 10);
-    doc.setTextColor(41, 128, 185);
+    doc.setTextColor(29, 63, 100);
     doc.text(profitText, 14, finalY + 18);
 
     const fileName = `Laporan_Penjualan_${new Date().toISOString().split('T')[0]}.pdf`;

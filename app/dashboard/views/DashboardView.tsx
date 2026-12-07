@@ -5,6 +5,7 @@ import { DollarSign, ShoppingCart, Package } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import type { SalesDataPoint, TopProductDataPoint } from '../types';
 
+import { formatRupiah } from '@/app/utils/formatRupiah';
 interface SummaryCardProps {
     title: string;
     value: string;
@@ -38,8 +39,8 @@ const DashboardView: React.FC<DashboardViewProps> = ({ salesSummary, topProducts
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Dashboard</h1>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                 {/* Menggunakan props `totalRevenue` dan `totalTransactions` secara langsung */}
-                <SummaryCard title="Total Pendapatan" value={`Rp${totalRevenue.toLocaleString('id-ID')}`} icon={DollarSign} color="bg-gradient-to-br from-green-500 to-green-600" />
-                <SummaryCard title="Total Transaksi" value={totalTransactions.toLocaleString('id-ID')} icon={ShoppingCart} color="bg-gradient-to-br from-sky-500 to-sky-600" />
+                <SummaryCard title="Total Pendapatan" value={`${formatRupiah(totalRevenue)}`} icon={DollarSign} color="bg-gradient-to-br from-green-500 to-green-600" />
+                <SummaryCard title="Total Transaksi" value={totalTransactions.toLocaleString('id-ID')} icon={ShoppingCart} color="bg-gradient-to-br from-navy-600 to-navy-800" />
                 <SummaryCard title="Produk Terlaris" value={topProducts[0]?.name || '-'} icon={Package} color="bg-gradient-to-br from-orange-500 to-orange-600" />
             </div>
             <div className="bg-white p-4 sm:p-6 rounded-xl shadow-xl border border-slate-200">
@@ -49,9 +50,9 @@ const DashboardView: React.FC<DashboardViewProps> = ({ salesSummary, topProducts
                         <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0"/>
                         <XAxis dataKey="date" tickFormatter={(tick) => new Date(tick).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} fontSize={12} />
                         <YAxis tickFormatter={(tick) => `${(tick/1000000).toLocaleString('id-ID', {minimumFractionDigits:1, maximumFractionDigits:1})} Jt`} fontSize={12} />
-                        <Tooltip formatter={(value: number) => [`Rp${value.toLocaleString('id-ID')}`, "Penjualan"]}/>
+                        <Tooltip formatter={(value: number) => [`${formatRupiah(value)}`, "Penjualan"]}/>
                         <Legend />
-                        <Line type="monotone" dataKey="totalSales" stroke="#0ea5e9" strokeWidth={2.5} activeDot={{ r: 7, strokeWidth:2, fill: '#fff' }} name="Total Penjualan" dot={{r:4, fill:"#0ea5e9"}}/>
+                        <Line type="monotone" dataKey="totalSales" stroke="#1d3f64" strokeWidth={2.5} activeDot={{ r: 7, strokeWidth:2, fill: '#fff' }} name="Total Penjualan" dot={{r:4, fill:"#1d3f64"}}/>
                     </LineChart>
                 </ResponsiveContainer>
             </div>
@@ -64,7 +65,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({ salesSummary, topProducts
                         <YAxis fontSize={12}/>
                         <Tooltip />
                         <Legend />
-                        <Bar dataKey="quantitySold" fill="#22c55e" name="Kuantitas Terjual" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="quantitySold" fill="#1f5a96" name="Kuantitas Terjual" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>

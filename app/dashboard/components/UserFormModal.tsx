@@ -95,7 +95,7 @@ const UserFormModal: React.FC<UserFormModalProps> = ({ user, onClose, onSave, ap
                     </div>
                     <div className="flex justify-end gap-3 pt-4">
                         <button type="button" onClick={onClose} className="px-5 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">Batal</button>
-                        <button type="submit" disabled={isSubmitting} className="px-5 py-2.5 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg disabled:bg-slate-300">
+                        <button type="submit" disabled={isSubmitting} className="px-5 py-2.5 text-sm font-medium text-white bg-navy-900 hover:bg-navy-950 rounded-lg disabled:bg-slate-300">
                             {isSubmitting ? 'Menyimpan...' : 'Simpan'}
                         </button>
                     </div>

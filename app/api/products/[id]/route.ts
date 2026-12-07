@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireRole, ADMIN_AND_KASIR, ADMIN_ONLY } from "@/lib/requireRole";
 import { Prisma } from "@prisma/client";
-import { getToken } from "next-auth/jwt";
 import {
   deleteStoredProductImage,
   uploadProductImageToUploadThing,
@@ -11,6 +11,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(request, ADMIN_AND_KASIR);
+  if (!auth.ok) return auth.response;
+
   try {
     const numericId = parseInt(params.id, 10);
     if (isNaN(numericId)) {
@@ -37,7 +40,7 @@ export async function GET(
   } catch (error) {
     console.error("Error mengambil produk:", error);
     return NextResponse.json(
-      { message: "Gagal mengambil data produk", error: String(error) },
+      { message: "Gagal mengambil data produk" },
       { status: 500 }
     );
   }
@@ -51,6 +54,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   let serverUploadedImageUrl: string | null = null;
 
   try {
@@ -62,17 +68,7 @@ export async function PATCH(
       );
     }
 
-    const token = await getToken({
-      req: request,
-      secret: process.env.NEXTAUTH_SECRET,
-    });
-    if (!token || !token.id) {
-      return NextResponse.json(
-        { message: "Tidak terautentikasi" },
-        { status: 401 }
-      );
-    }
-    const userId = parseInt(token.id as string, 10);
+    const userId = auth.userId;
 
     const currentProduct = await prisma.product.findUnique({
       where: { id: numericId },
@@ -255,6 +251,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireRole(request, ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+
   try {
     const numericId = parseInt(params.id, 10);
     if (isNaN(numericId)) {

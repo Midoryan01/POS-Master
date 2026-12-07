@@ -4,7 +4,9 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, getSession } from 'next-auth/react'; 
-import { LogIn, User, KeyRound, AlertTriangle, Snowflake } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { LogIn, User, KeyRound, AlertTriangle } from 'lucide-react';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -47,11 +49,16 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex items-center justify-center min-h-screen w-full bg-gradient-to-br from-sky-100 via-white to-slate-200 p-4">
+    <main className="flex items-center justify-center min-h-screen w-full bg-gradient-to-br from-navy-100 via-white to-navy-100 p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-slate-800 tracking-tight">FrozenPOS</h1>
-            <p className="mt-2 text-slate-500">Selamat datang kembali!</p>
+            <Link href="/" className="inline-block">
+              <Image src="/Logo.png" alt="Logo Warung Wongkito" width={160} height={112} className="mx-auto h-auto w-40" priority />
+            </Link>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight">
+              <span className="text-navy-900">Warung</span> <span className="text-navy-700">Wongkito</span>
+            </h1>
+            <p className="mt-2 text-slate-500">Sistem Kasir Pempek Palembang – selamat datang kembali!</p>
         </div>
         
         <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-slate-200/80 p-8">
@@ -67,7 +74,7 @@ export default function LoginPage() {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full p-4 pl-12 border border-slate-300 rounded-lg shadow-sm bg-slate-50/50 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all"
+                className="w-full p-4 pl-12 border border-slate-300 rounded-lg shadow-sm bg-slate-50/50 focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-all"
                 placeholder="Username"
               />
             </div>
@@ -83,7 +90,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full p-4 pl-12 border border-slate-300 rounded-lg shadow-sm bg-slate-50/50 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all"
+                className="w-full p-4 pl-12 border border-slate-300 rounded-lg shadow-sm bg-slate-50/50 focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition-all"
                 placeholder="Password"
               />
             </div>
@@ -101,7 +108,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 disabled:bg-slate-400 disabled:cursor-not-allowed transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100"
+                className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-navy-900 hover:bg-navy-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-800 disabled:bg-slate-400 disabled:cursor-not-allowed transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100"
               >
                 {isLoading ? (
                   <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
@@ -115,7 +122,7 @@ export default function LoginPage() {
             </div>
           </form>
         </div>
-        <p className="text-center text-xs text-slate-500 mt-8">© 2025 FrozenPOS. All Rights Reserved.</p>
+        <p className="text-center text-xs text-slate-500 mt-8">© {new Date().getFullYear()} Warung Wongkito. Semua Hak Cipta Dilindungi.</p>
       </div>
     </main>
   );

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
+import Image from "next/image";
 import { UserCircle, LogOut, LayoutDashboard, AlertTriangle } from "lucide-react";
 
 interface HeaderProps {
@@ -63,9 +64,14 @@ export default function Header({ session }: HeaderProps) {
 
     return (
         <>
-            <header className="bg-sky-700 text-white">
+            <header className="bg-navy-900 text-white border-b-4 border-brand-600">
                 <div className="mx-auto flex h-[72px] max-w-screen-2xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight">🛒 Kasir Frozen Food</h1>
+                    <div className="flex items-center gap-3">
+                        <div className="bg-white rounded-lg p-1">
+                            <Image src="/Logo.png" alt="Logo Warung Wongkito" width={64} height={45} className="h-10 w-auto" priority />
+                        </div>
+                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Kasir Warung Wongkito</h1>
+                    </div>
 
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-2">
@@ -76,7 +82,7 @@ export default function Header({ session }: HeaderProps) {
                         {userRole === 'ADMIN' && (
                             <Link
                                 href="/dashboard"
-                                className="flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-sm font-medium hover:bg-sky-500 transition-colors"
+                                className="flex items-center gap-1.5 rounded-md bg-navy-700 px-3 py-1.5 text-sm font-medium hover:bg-navy-600 transition-colors"
                                 title="Dashboard"
                             >
                                 <LayoutDashboard className="h-4 w-4" />
