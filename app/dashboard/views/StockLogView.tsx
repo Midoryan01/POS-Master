@@ -370,7 +370,6 @@ const StockLogView: React.FC<StockLogViewProps> = ({
               <thead className="bg-slate-100">
                 <tr>
                     <th className="p-3 text-center text-xs font-semibold text-slate-500 uppercase w-12">No</th>
-                    <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">ID</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Tanggal</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Produk</th>
                     <th className="p-3 text-left text-xs font-semibold text-slate-500 uppercase">Supplier</th>
@@ -392,7 +391,6 @@ const StockLogView: React.FC<StockLogViewProps> = ({
                     return (
                     <tr key={log.id}>
                         <td className="p-3 text-sm text-slate-500 text-center">{(currentPage - 1) * itemsPerPage + index + 1}</td>
-                        <td className="p-3 text-sm text-slate-500">{log.id}</td>
                         <td className="p-3 text-sm text-slate-500">
                         {new Date(log.createdAt).toLocaleString('id-ID', {
                             dateStyle: 'short',

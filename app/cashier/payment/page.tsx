@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   DollarSign,
   QrCode,
-  Info,
   AlertTriangle,
   CheckCircle,
   Printer,
@@ -489,8 +488,6 @@ export default function PaymentPage() {
                 {[
                   { name: "CASH", icon: <DollarSign size={20} /> },
                   { name: "QRIS", icon: <QrCode size={20} /> },
-                  { name: "DEBIT CARD", icon: <CreditCard size={20} /> },
-                  { name: "CREDIT CARD", icon: <CreditCard size={20} /> },
                 ].map((method) => (
                   <button
                     key={method.name}
@@ -540,22 +537,12 @@ export default function PaymentPage() {
               </section>
             )}
 
-            {/* QRIS (disabled) */}
+            {/* QRIS dicatat sebagai metode pembayaran tanpa integrasi gateway. */}
             {paymentMethod === "QRIS" && (
               <section className="p-4 bg-slate-100 border border-slate-300 rounded-lg text-center">
                 <QrCode className="mx-auto text-slate-400 mb-2" size={40} />
                 <p className="text-sm text-slate-500">
-                  Pembayaran QRIS sedang dalam pengembangan.
-                </p>
-              </section>
-            )}
-
-            {/* DEBIT / CREDIT CARD (disabled) */}
-            {(paymentMethod === "DEBIT CARD" || paymentMethod === "CREDIT CARD") && (
-              <section className="p-4 bg-slate-100 border border-slate-300 rounded-lg text-center">
-                <Info className="mx-auto text-slate-400 mb-2" size={40} />
-                <p className="text-sm text-slate-500">
-                  Pembayaran kartu sedang dalam pengembangan.
+                  Pembayaran QRIS akan dicatat pada transaksi.
                 </p>
               </section>
             )}
@@ -612,7 +599,7 @@ export default function PaymentPage() {
               <button
                 onClick={handleSubmitOrder}
                 disabled={
-                  paymentMethod !== "CASH" ||  
+                  !paymentMethod ||
                   paymentStatus === "processing" ||
                   isCashPaymentInvalid
                 }
