@@ -19,8 +19,10 @@ import {
 import { TransactionDetails, CartItem } from "@/app/cashier/types";
 import LoadingSpinner from "../components/LoadingSpinner";
 import React from "react";
+import { QRCodeSVG } from "qrcode.react";
 
 import { formatRupiah } from "@/app/utils/formatRupiah";
+import { toDynamicQris, getQrisMerchantName } from "@/lib/qris";
 // Komponen Sukses dan Struk
 const SuccessAndReceiptView = ({
   details,
@@ -320,6 +322,7 @@ export default function PaymentPage() {
   const [lastTransactionDetails, setLastTransactionDetails] =
     useState<TransactionDetails | null>(null);
   const [customerName, setCustomerName] = useState<string>("");
+  const [qrisConfirmed, setQrisConfirmed] = useState<boolean>(false);
 
   const router = useRouter();
   const { data: session } = useSession();
@@ -354,6 +357,7 @@ export default function PaymentPage() {
     setPaymentMethod(method);
     setCashReceived("");
     setChangeGiven(0);
+    setQrisConfirmed(false);
     setPaymentStatus("idle");
   };
 
@@ -364,7 +368,10 @@ export default function PaymentPage() {
       (parseFloat(cashReceived) < totalAmount ||
         isNaN(parseFloat(cashReceived)));
 
-    if (!paymentMethod || isCashInvalid) {
+    const isQrisUnconfirmed =
+      paymentMethod.toUpperCase() === "QRIS" && !qrisConfirmed;
+
+    if (!paymentMethod || isCashInvalid || isQrisUnconfirmed) {
       return;
     }
 
@@ -444,6 +451,18 @@ export default function PaymentPage() {
     (parseFloat(cashReceived) < totalAmount ||
       cashReceived === "" ||
       isNaN(parseFloat(cashReceived)));
+
+  const isQrisUnconfirmed = paymentMethod === "QRIS" && !qrisConfirmed;
+
+  // QRIS dengan nominal terkunci sesuai total belanja
+  let qrisPayload = "";
+  if (paymentMethod === "QRIS" && totalAmount > 0) {
+    try {
+      qrisPayload = toDynamicQris(totalAmount);
+    } catch (err) {
+      console.error("Gagal membuat QRIS:", err);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
@@ -537,13 +556,51 @@ export default function PaymentPage() {
               </section>
             )}
 
-            {/* QRIS dicatat sebagai metode pembayaran tanpa integrasi gateway. */}
+            {/* QRIS: nominal sudah terkunci di QR, kasir konfirmasi manual dari GoPay Merchant. */}
             {paymentMethod === "QRIS" && (
-              <section className="p-4 bg-slate-100 border border-slate-300 rounded-lg text-center">
-                <QrCode className="mx-auto text-slate-400 mb-2" size={40} />
-                <p className="text-sm text-slate-500">
-                  Pembayaran QRIS akan dicatat pada transaksi.
+              <section className="p-4 bg-brand-50 border border-brand-200 rounded-lg text-center">
+                <h3 className="text-lg font-semibold text-brand-700 mb-1">
+                  Scan untuk Membayar
+                </h3>
+                <p className="text-sm text-slate-600 mb-4">
+                  {getQrisMerchantName()}
                 </p>
+                {qrisPayload ? (
+                  <div className="inline-block bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <QRCodeSVG
+                      value={qrisPayload}
+                      size={240}
+                      level="M"
+                      marginSize={2}
+                    />
+                  </div>
+                ) : (
+                  <p className="text-sm text-red-600">
+                    QRIS gagal dibuat. Gunakan QRIS cetak di kasir.
+                  </p>
+                )}
+                <p className="mt-4 text-sm text-slate-600">Nominal</p>
+                <p className="text-2xl font-extrabold text-brand-600">
+                  {formatRupiah(Math.round(totalAmount))}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Nominal otomatis terisi, pelanggan tidak perlu mengetik.
+                </p>
+
+                <label className="mt-5 flex items-start gap-3 text-left p-3 bg-white border border-slate-300 rounded-lg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={qrisConfirmed}
+                    onChange={(e) => setQrisConfirmed(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 accent-green-600"
+                  />
+                  <span className="text-sm text-slate-700">
+                    Saya sudah cek di aplikasi <strong>GoPay Merchant</strong>,
+                    pembayaran sebesar{" "}
+                    <strong>{formatRupiah(Math.round(totalAmount))}</strong>{" "}
+                    sudah masuk.
+                  </span>
+                </label>
               </section>
             )}
           </div>
@@ -601,7 +658,8 @@ export default function PaymentPage() {
                 disabled={
                   !paymentMethod ||
                   paymentStatus === "processing" ||
-                  isCashPaymentInvalid
+                  isCashPaymentInvalid ||
+                  isQrisUnconfirmed
                 }
                 className="w-full mt-6 bg-green-600 text-white py-3.5 rounded-lg text-lg font-semibold hover:bg-green-700 focus:ring-4 focus:ring-green-300 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed flex items-center justify-center"
               >
